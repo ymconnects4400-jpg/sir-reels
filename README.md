@@ -27,9 +27,16 @@ Attach a video and say: **"Make a reel from this video"**.
 Your feedback is saved on your own Mac in `~/.sir-reels/my-rules.md`, so updates never erase it.
 
 ## Update
+Run these one at a time:
+
 ```
 /plugin marketplace update sir-reels
 ```
+```
+/plugin update sir-reels@sir-reels
+```
+
+Then start a new session.
 
 ## Change the look
 Colours and fonts are at the top of `skills/sir-reels/kit/theme.js`.
