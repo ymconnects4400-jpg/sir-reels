@@ -1,0 +1,9 @@
+node_modules/
+out/
+*.mp4
+*.mov
+*.MOV
+*.wav
+my-rules.md
+.DS_Store
+.env

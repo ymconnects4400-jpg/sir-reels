@@ -1,0 +1,17 @@
+{
+  "name": "sir-reels-kit",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/anek-devanagari": "^6.0.0",
+    "@fontsource/manrope": "^6.0.0",
+    "puppeteer-core": "^26.3.0"
+  },
+  "private": true
+}
