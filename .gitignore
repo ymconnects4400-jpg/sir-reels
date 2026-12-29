@@ -7,3 +7,4 @@ out/
 my-rules.md
 .DS_Store
 .env
+__pycache__/

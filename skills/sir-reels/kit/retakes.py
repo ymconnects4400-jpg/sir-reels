@@ -1,7 +1,7 @@
 # Finds lines said twice and long pauses. python3 retakes.py <workdir>/words.json   Suggestions only: a person decides.
 import json,re,sys
 from difflib import SequenceMatcher as M
-W=[(w[0],w[1],w[2].strip()) for s in json.load(open(sys.argv[1])) for w in s['w'] if w[2].strip()]
+W=[(w[0],w[1],w[2].strip()) for s in json.load(open(sys.argv[1],encoding='utf-8')) for w in s['w'] if w[2].strip()]
 n=[re.sub(r'[^\w\u0900-\u097F]','',w[2]).lower() for w in W]; found=[]; i=0
 while i<len(W)-3:
     best=None

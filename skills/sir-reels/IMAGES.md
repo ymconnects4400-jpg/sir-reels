@@ -21,7 +21,7 @@ Create one realistic product-style image of [OBJECT, with colour and condition].
 - Full background scene instead of an object: ask for 9:16 vertical, and leave the upper middle calm for text.
 
 ## When the picture comes back
-1. `zsh add-image.sh <file> <name>` in the project folder. It keeps real transparency or removes a plain background.
+1. `python reel.py add-image <file> <name>` in the project folder. It keeps real transparency or removes a plain background. On Windows the background must be transparent or one plain colour, with no gradient.
 2. **Open `images/<name>.png` and look at it:** right object, clean edge, no invented text or logo, no painted checkerboard. If it is wrong, send a corrected prompt that names the exact problem.
 3. Use it: `photo('chips-packet', 525, 480, u, 7.4, { s: 1.1, label: 'Chips' })`. A `stamp(...)` can go on top.
 4. Until it arrives, test sheets show a dashed box with its name. A full render stops if a picture is missing.

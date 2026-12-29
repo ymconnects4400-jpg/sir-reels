@@ -18,13 +18,21 @@ for c in J['clips']:
         g=x-.05 if name=='start' else x; z=db(a[max(0,int(g*8000)):int((g+.05)*8000)])   # sound just outside the clip: a word running across the edge
         if z>quiet+.35*(talk-quiet): bad.append(f'{name} at {x:.2f}s')
 print('WARNING: sir may be mid-word where a clip begins or ends (seconds in his recording): '+', '.join(bad) if bad else f'clip edges fall in silence: ok ({len(J["clips"])} clip)')
-H=os.environ.get('REEL_HOME',os.path.expanduser('~/.sir-reels')); me=os.path.dirname(os.path.abspath(__file__))+'/mouth.swift'; T=H+'/mouth'
-if not os.path.exists(T) or os.path.getmtime(T)<os.path.getmtime(me): subprocess.run(['swiftc','-O',me,'-o',T],capture_output=True)
+from common import *
 L=[l for l in J['log'] if l.get('cap') and l.get('room')]; F=sorted({f"{S}/f/{l['room'][0]:05d}.jpg" for l in L}); mo={}
-for q in range(0,len(F),100):
-    for o in r(T,*F[q:q+100]).stdout.decode().splitlines():
-        p=o.rsplit(' ',4)
-        if len(p)==5 and not o.endswith(' none'): mo[os.path.basename(p[0])]=[int(v) for v in p[1:]]
+if APPLE:
+    me=Path(__file__).resolve().parent/'mouth.swift'; T=HOME/'mouth'
+    if not T.exists() or T.stat().st_mtime<me.stat().st_mtime: subprocess.run(['swiftc','-O',str(me),'-o',str(T)],capture_output=True)
+    for q in range(0,len(F),100):
+        for o in r(str(T),*F[q:q+100]).stdout.decode().splitlines():
+            p=o.rsplit(' ',4)
+            if len(p)==5 and not o.endswith(' none'): mo[os.path.basename(p[0])]=[int(v) for v in p[1:]]
+else:
+    import cv2
+    det=cv2.FaceDetectorYN.create(model('yunet.onnx'),'',(540,960),.7)
+    for p in F:
+        im=cv2.imdecode(np.fromfile(p,np.uint8),1); _,fs=det.detect(cv2.resize(im,(540,960)))
+        if fs is not None: x=max(fs,key=lambda z:z[2])*2; mo[os.path.basename(p)]=[int(min(x[10],x[12])),int(min(x[11],x[13])-.05*x[3]),int(abs(x[10]-x[12])),int(x[1]+x[3]-min(x[11],x[13])+.05*x[3])]
 hit=[];seen=0
 for l in L:
     n,ox,oy,rw,rh=l['room']; m=mo.get(f'{n:05d}.jpg')

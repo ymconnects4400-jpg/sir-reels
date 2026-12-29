@@ -1,0 +1,18 @@
+name: Test
+on: { push: { branches: [main, windows] }, workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: choco install ffmpeg --no-progress -y
+      - run: python tests/smoke.py "${{ runner.temp }}"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: result, path: "${{ runner.temp }}/my reel test/w/st.jpg\n${{ runner.temp }}/my reel test/p/out/", if-no-files-found: ignore }

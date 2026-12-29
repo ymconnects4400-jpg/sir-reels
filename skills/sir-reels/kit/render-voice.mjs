@@ -1,12 +1,14 @@
 // Reels that use sir's video.  node render-voice.mjs <reel> <workdir> [still times...]
-// workdir holds f/ (frames), m/ (cutouts) and a48.wav (his audio), s/ (soft masks), all made by prepare.sh
+// workdir holds f/ (frames), m/ (cutouts) and a48.wav (his audio), s/ (soft masks), all made by: python reel.py prepare
 import puppeteer from 'puppeteer-core'; import fs from 'fs'; import http from 'http'; import { execFileSync } from 'child_process'; import { makeSound } from './sound.mjs';
 const [name, dir, ...times] = process.argv.slice(2), b64 = f => fs.readFileSync(f).toString('base64'), FF = 'node_modules/@fontsource/';
 const face = (fam, f, w) => `@font-face{font-family:"${fam}";font-weight:${w};src:url(data:font/woff2;base64,${b64(FF + f)})}`;
 const html = `<style>${[700, 800].map(w => face('Manrope', `manrope/files/manrope-latin-${w}-normal.woff2`, w) + face('Anek Devanagari', `anek-devanagari/files/anek-devanagari-devanagari-${w}-normal.woff2`, w)).join('')}</style><canvas id=c width=1080 height=1920></canvas>`;
 const srv = http.createServer((q, r) => { if (q.url === '/') { r.setHeader('content-type', 'text/html'); return r.end(html) } const pic = q.url.match(/^\/i\/([\w-]+)\.png$/); if (pic && fs.existsSync(`images/${pic[1]}.png`)) return fs.createReadStream(`images/${pic[1]}.png`).pipe(r); const m = q.url.match(/^\/([fms]\/\d{5}\.(jpg|png))$/); if (!m || !fs.existsSync(`${dir}/${m[1]}`)) { r.statusCode = 404; return r.end() } fs.createReadStream(`${dir}/${m[1]}`).pipe(r) }).listen(0, '127.0.0.1');
 await new Promise(r => srv.on('listening', r)); const url = `http://127.0.0.1:${srv.address().port}/`;
-const br = await puppeteer.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+const chrome = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ...['PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA'].flatMap(e => process.env[e] ? [process.env[e] + '/Google/Chrome/Application/chrome.exe'] : []), ...['PROGRAMFILES(X86)', 'PROGRAMFILES'].flatMap(e => process.env[e] ? [process.env[e] + '/Microsoft/Edge/Application/msedge.exe'] : [])].find(p => p && fs.existsSync(p));
+if (!chrome) { console.error('Chrome not found. Install it, or set CHROME to its path.'); process.exit(1) }
+const br = await puppeteer.launch({ executablePath: chrome, headless: true });
 const code = fs.readFileSync('theme.js', 'utf8') + fs.readFileSync(`reels/${name}.js`, 'utf8') + `;window.R=REEL;window.D=async(T,q,cf)=>{let s=0;const im=async u=>{const r=await fetch(u);if(!r.ok)throw Error('missing '+u);return createImageBitmap(await r.blob())};
   for(const sc of REEL.scenes){if(sc.clip&&T>s-.3&&T<s+sc.dur+.3){const n=cf||Math.floor((sc.clip[0]+clamp(T-s,0,sc.dur-.02))*30+1e-6);if(sc.n!==n){const f=String(n).padStart(5,'0');if(sc.V){sc.V.full.close();sc.V.cut.close();sc.V.soft.close()}const[a,b,e]=await Promise.all([im('f/'+f+'.jpg'),im('m/'+f+'.png'),im('s/'+f+'.png')]);sc.V={full:a,cut:b,soft:e,n};sc.n=n}}s+=sc.dur}
   const c=document.getElementById('c');window.LOG={};drawReel(c.getContext('2d'),REEL,T);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',q));const a=new Uint8Array(await bl.arrayBuffer());let o='';for(let i=0;i<a.length;i+=32768)o+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(o)}`;

@@ -246,7 +246,7 @@ function board(x, y, t, start) {
     const k = q > 0 ? q : w, px = -236 + 480 * k, py = q > 0 ? 100 : -40 + 34 * Math.sin(t * 28); if (t < start + 1.5) { g.strokeStyle = '#fff'; g.lineWidth = 16; pl([px, py], [px + 34, py + 46]); g.stroke() } }, p * 2);
 }
 
-// Realistic picture made in ChatGPT and saved with add-image.sh as images/<name>.png. s=1 fits a 420 px box.
+// Realistic picture made in ChatGPT and saved with reel.py add-image as images/<name>.png. s=1 fits a 420 px box.
 const IMG = {};
 function photo(name, x, y, t, start, { s = 1, label = '', from = [0, 200], rot = 0, out = 1e9, still = false } = {}) {
   if (t < start) return; const p = P(t, start, .45, 'back'), q = P(t, out, .25, 'in'); if (q >= 1) return;
