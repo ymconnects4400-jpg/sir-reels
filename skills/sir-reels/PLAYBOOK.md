@@ -16,6 +16,10 @@ Shared rules for everyone who uses this skill. Your own rules, feedback log and 
 11. **No on-screen line sir did not say,** unless he approves it.
 12. **Dates, rates and law need a source** noted in the log before posting.
 13. **Realistic pictures come from ChatGPT, not from code.** Ask the user, give the prompt, and use the picture they send back.
+14. **Compare 3 openings before choosing one.** All three must be true and answered inside the reel.
+15. **No word is cut off.** Join only in silence, between two phrases.
+16. **Captions never cover sir's mouth,** above all in the first 3 seconds.
+17. **If sir says a line twice, keep the best complete take.** Suggest the cut and get a yes first; rule 1 still holds.
 
 ## Steps for each reel
 1. **Topic and hook:** write 3 hooks, choose one. One idea per reel.
@@ -24,7 +28,7 @@ Shared rules for everyone who uses this skill. Your own rules, feedback log and 
 4. **Caption check:** the full caption text goes to the editor BEFORE animation. Fix wrong words here.
 5. **Storyboard:** time | sir says | picture. Sir approves it here.
 6. **Pictures:** send the ChatGPT prompts, wait for the pictures or a "skip".
-7. **Edit, then check:** picture jumps, flutter, sound level, caption spelling, cover.
+7. **Edit, then check:** picture jumps, flutter, sound level, cut words, captions over the mouth, caption spelling, cover.
 8. **Post and record numbers** at 24 hours and 7 days.
 
 ## Reading Instagram Insights

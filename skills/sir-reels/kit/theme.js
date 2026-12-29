@@ -173,6 +173,7 @@ function captions(list, u, y = 1490, key = C.coral) {
   let c = null; for (const l of list) if (u >= l[0]) c = l; if (!c || !c[1]) return;
   let size = 74; const parts = c[1].split('*').map((s, i) => [s, i % 2]); const width = () => { setFont(size); return parts.reduce((a, [s]) => a + g.measureText(s).width, 0) };
   if (width() > 800) size *= 800 / width(); const w = width(), p = P(u, c[0], .18, 'back');
+  (window.LOG ||= {}).cap = [525 - w / 2 - 36, y - 76, w + 72, 116];
   at(525, y, mix(.88, 1, p), 0, () => { shadow(() => rr(-w / 2 - 36, -76, w + 72, 116, 30, 'rgba(255,255,255,.97)'), 8, 24); let x = -w / 2; for (const [s, k] of parts) { text(s, x, 8, size, k ? key : C.text); setFont(size); x += g.measureText(s).width } });
 }
 // Sir on screen, in his real room. A steady soft-edged wash hides the room, so no cutout edge can flicker. bg: 'room' (softened office), 'ice' or 'navy'. behind() draws between the background and sir.
@@ -198,7 +199,7 @@ let TAKE = null;   // set per frame by a reel: { u, zoom, navy 0..1, out 0..1 }
 const cutPresenter = presenter, layer = document.createElement('canvas'); layer.width = W; layer.height = H;
 function room(V, navy, z, T) {
   const w = W * z, h = H * z, ox = (W - w) / 2, oy = 415 - 620 * (z - 1), f = clamp(oy / H), c = wash.getContext('2d');
-  background(T, navy); g.drawImage(V.full, ox, oy, w, h);
+  (window.LOG ||= {}).room = [V.n, ox, oy, w, h]; background(T, navy); g.drawImage(V.full, ox, oy, w, h);
   const k = (navy ? [[10, 4], [42, 18], [85, 47]] : [[247, 221], [250, 234], [253, 249]]).map(([p, q]) => Math.round(mix(p, q, f))).join();
   c.setTransform(.5, 0, 0, .5, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
   const q = c.createLinearGradient(0, oy, 0, oy + 900); q.addColorStop(0, `rgba(${k},1)`); q.addColorStop(.3, `rgba(${k},${navy ? .96 : .9})`); q.addColorStop(1, `rgba(${k},${navy ? .9 : .5})`); c.fillStyle = q; c.fillRect(0, oy - 4, W, H);
