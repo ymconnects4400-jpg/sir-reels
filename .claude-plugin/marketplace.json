@@ -1,1 +1,1 @@
-{ "name": "sir-reels", "owner": { "name": "ymconnects4400-jpg" }, "plugins": [{ "name": "sir-reels", "source": "./", "description": "Turn a teacher's talking video into a motion-graphics Instagram reel in one fixed theme, with ChatGPT picture prompts." }] }
+{ "name": "sir-reels", "owner": { "name": "ymconnects4400-jpg" }, "plugins": [{ "name": "sir-reels", "source": "./", "description": "Turn a teacher's talking video into a motion-graphics Instagram reel, or make a YMConnects reel with real website screens. Storyboard first, always." }] }

@@ -1,5 +1,5 @@
 # One command for everything, same on Windows and Mac:  python reel.py <command> ...
-#   setup | new <folder> | prepare <video> <workdir> [start] [length] | transcribe <workdir> | retakes <workdir>
+#   setup | folders <main folder> | storyboard <board.json> <out.html> | new <folder> | prepare <video> <workdir> [start] [length] | transcribe <workdir> | retakes <workdir>
 #   add-image <file> <name> | steady <workdir> <first frame> <last frame> | sheet <reel> <workdir> scene:seconds ... | render <reel> <workdir> | check <reel> <workdir> <clip start>
 import json,os,shutil,subprocess,sys
 from pathlib import Path
@@ -36,6 +36,15 @@ def setup():
     r=HOME/'my-rules.md'
     if not r.exists(): r.write_text('# My reel rules, feedback and results\nPrivate to this computer. Newer rules here win over the shared PLAYBOOK.md.\n\n## My rules\n\n## Results\n| Reel | Length | Hook | Skip rate | Avg watch time | Sends / reach | Likes / reach | Saves | Follows | Lesson |\n|---|---|---|---|---|---|---|---|---|---|\n\n## Feedback log\n',encoding='utf-8')
     print('ok       Python tools\n\nReady. The first transcription downloads the speech model once (about 3 GB).')
+SUB=('raw files','references','sound effects','exported files')
+def folders(d):
+    d=Path(d).expanduser()
+    if not d.is_dir(): sys.exit(f'{d} is not a folder. Ask the user to connect one.')
+    have={x.name.lower():x for x in d.iterdir() if x.is_dir()}
+    for n in SUB:
+        f=have.get(n); new=f is None
+        if new: f=d/n; f.mkdir()
+        k=[x.name for x in sorted(f.iterdir()) if not x.name.startswith('.')]; print(('made   ' if new else 'found  ')+f.name+': '+(', '.join(k[:12])+(f' and {len(k)-12} more' if len(k)>12 else '') if k else 'empty'))
 def new(d):
     d=Path(d); (d/'reels').exists() and sys.exit(f'{d} already has a reel project')
     shutil.copytree(K,d,dirs_exist_ok=True,ignore=shutil.ignore_patterns('node_modules','out','__pycache__')); run(shutil.which('npm'),'ci','--silent',cwd=d); print('project ready in',d.resolve())
@@ -43,7 +52,7 @@ def sheet(r,w,*t):
     for f in Path(w).glob('still-*'): f.unlink()
     run('node','render-voice.mjs',r,w,*t); c=min(len(t),6)
     run('ffmpeg','-y','-loglevel','error','-framerate','1','-i',Path(w)/'still-%02d.jpg','-vf',f'scale=330:-1,tile={c}x{(len(t)+c-1)//c}:padding=6','-frames:v','1',Path(w)/'st.jpg')
-C={'setup':setup,'new':new,'prepare':lambda *a:py('prepare.py',*a),'transcribe':lambda w:py('transcribe.py',Path(w)/'a.wav',Path(w)/'words.json'),'retakes':lambda w:py('retakes.py',Path(w)/'words.json'),
+C={'setup':setup,'folders':folders,'storyboard':lambda *a:py('storyboard.py',*a),'new':new,'prepare':lambda *a:py('prepare.py',*a),'transcribe':lambda w:py('transcribe.py',Path(w)/'a.wav',Path(w)/'words.json'),'retakes':lambda w:py('retakes.py',Path(w)/'words.json'),
  'add-image':lambda *a:py('add_image.py',*a),'steady':lambda *a:py('steady.py',*a),'sheet':sheet,'render':lambda r,w:run('node','render-voice.mjs',r,w),'check':lambda r,w,s:py('check.py',f'out/{r}.mp4',w,s)}
 if len(sys.argv)<2 or sys.argv[1] not in C: sys.exit('commands: '+', '.join(C))
 C[sys.argv[1]](*sys.argv[2:])
